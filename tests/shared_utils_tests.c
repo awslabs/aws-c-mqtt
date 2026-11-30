@@ -78,8 +78,8 @@ static struct utf8_example s_valid_mqtt_utf8_examples[] = {
         .text = AWS_BYTE_CUR_INIT_FROM_STRING_LITERAL("\xEF\xBF\xBD"),
     },
     {
-        .name = "Boundary condition",
-        .text = AWS_BYTE_CUR_INIT_FROM_STRING_LITERAL("\xF4\x90\x80\x80"),
+        .name = "Last valid codepoint U+10FFFD",
+        .text = AWS_BYTE_CUR_INIT_FROM_STRING_LITERAL("\xF4\x8F\xBF\xBD"),
     },
 };
 
