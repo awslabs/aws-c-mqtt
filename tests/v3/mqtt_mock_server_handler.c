@@ -609,6 +609,9 @@ static int s_send_ack(struct aws_channel_handler *handler, uint16_t packet_id, e
         case AWS_MQTT_PACKET_UNSUBACK:
             ASSERT_SUCCESS(aws_mqtt_packet_unsuback_init(&args->ack, packet_id));
             break;
+        case AWS_MQTT_PACKET_PUBCOMP:
+            ASSERT_SUCCESS(aws_mqtt_packet_pubcomp_init(&args->ack, packet_id));
+            break;
         default:
             AWS_FATAL_ASSERT(0);
             break;
@@ -623,6 +626,9 @@ int mqtt_mock_server_send_unsuback(struct aws_channel_handler *handler, uint16_t
 }
 int mqtt_mock_server_send_puback(struct aws_channel_handler *handler, uint16_t packet_id) {
     return s_send_ack(handler, packet_id, AWS_MQTT_PACKET_PUBACK);
+}
+int mqtt_mock_server_send_pubcomp(struct aws_channel_handler *handler, uint16_t packet_id) {
+    return s_send_ack(handler, packet_id, AWS_MQTT_PACKET_PUBCOMP);
 }
 
 struct puback_waiter {

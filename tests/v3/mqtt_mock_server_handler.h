@@ -115,6 +115,7 @@ void mqtt_mock_server_suback_reason_code(struct aws_channel_handler *handler, ui
  */
 int mqtt_mock_server_send_unsuback(struct aws_channel_handler *handler, uint16_t packet_id);
 int mqtt_mock_server_send_puback(struct aws_channel_handler *handler, uint16_t packet_id);
+int mqtt_mock_server_send_pubcomp(struct aws_channel_handler *handler, uint16_t packet_id);
 
 int mqtt_mock_server_send_single_suback(
     struct aws_channel_handler *handler,

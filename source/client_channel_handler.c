@@ -393,6 +393,9 @@ static bool s_is_valid_response_to_operation(
         case AWS_MQTT_PACKET_PUBACK:
             return operation_type == AWS_MQTT_PACKET_PUBLISH;
 
+        case AWS_MQTT_PACKET_PUBCOMP:
+            return operation_type == AWS_MQTT_PACKET_PUBLISH;
+
         default:
             return true;
     }
