@@ -78,8 +78,8 @@ static struct utf8_example s_valid_mqtt_utf8_examples[] = {
         .text = AWS_BYTE_CUR_INIT_FROM_STRING_LITERAL("\xEF\xBF\xBD"),
     },
     {
-        .name = "Boundary condition",
-        .text = AWS_BYTE_CUR_INIT_FROM_STRING_LITERAL("\xF4\x90\x80\x80"),
+        .name = "Last valid codepoint U+10FFFD",
+        .text = AWS_BYTE_CUR_INIT_FROM_STRING_LITERAL("\xF4\x8F\xBF\xBD"),
     },
 };
 
@@ -127,6 +127,10 @@ static struct utf8_example s_illegal_mqtt_utf8_examples[] = {
     {
         .name = "non character in  U+FDD0 - U+FDEF (upper bound)",
         .text = AWS_BYTE_CUR_INIT_FROM_STRING_LITERAL("\xEF\xB7\xAF"),
+    },
+    {
+        .name = "Codepoint above U+10FFFF (U+110000)",
+        .text = AWS_BYTE_CUR_INIT_FROM_STRING_LITERAL("\xF4\x90\x80\x80"),
     }};
 
 static int s_mqtt_utf8_encoded_string_test(struct aws_allocator *allocator, void *ctx) {
