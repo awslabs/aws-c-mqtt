@@ -9,6 +9,7 @@ import time
 import os
 import json
 import subprocess
+import signal
 import zipfile
 import datetime
 
@@ -917,7 +918,11 @@ class ApplicationMonitor():
         if (self.application_process == None):
             try:
                 canary_command = self.wrapper_application_path + " " + self.wrapper_application_arguments
-                self.application_process = subprocess.Popen(canary_command + " | tee " + self.stdout_file_path, shell=True)
+                # The command runs through a shell (for the tee pipe), so the canary is a child of the shell, not of us.
+                # start_new_session puts the shell, the canary and tee in their own process group, which
+                # stop_monitoring() signals as a whole. Signaling only the shell would leave the canary running.
+                self.application_process = subprocess.Popen(
+                    canary_command + " | tee " + self.stdout_file_path, shell=True, start_new_session=True)
                 self.application_process_psutil = psutil.Process(self.application_process.pid)
                 self.print_message ("[ApplicationMonitor] Application started...")
             except Exception as e:
@@ -957,13 +962,39 @@ class ApplicationMonitor():
     def stop_monitoring(self):
         self.print_message ("[ApplicationMonitor] Stopping monitor application...")
         if (not self.application_process == None):
-            self.application_process.terminate()
+            # Stop the whole process group (shell, canary and tee). terminate() alone only stops the shell,
+            # which orphans the canary: every restart or new build then leaves another canary running.
+            self.signal_process_group(signal.SIGTERM)
+            if (not self.wait_for_process_group_exit(timeout_seconds=30)):
+                self.print_message ("[ApplicationMonitor] Application did not stop after SIGTERM, sending SIGKILL...")
+                self.signal_process_group(signal.SIGKILL)
             self.application_process.wait()
             self.print_message ("[ApplicationMonitor] Stopped monitor application!")
             self.application_process = None
             self.print_stdout()
         else:
             self.print_message ("[ApplicationMonitor] ERROR - cannot stop monitor application because no process is found!")
+
+    def signal_process_group(self, signal_number):
+        # The shell is the process group leader (start_new_session=True), so its pid is the group id.
+        try:
+            os.killpg(self.application_process.pid, signal_number)
+        except ProcessLookupError:
+            # Every process in the group has already exited
+            pass
+
+    def wait_for_process_group_exit(self, timeout_seconds):
+        # The shell can exit before the canary does, so wait until no process is left in the group, not just the shell.
+        deadline = time.time() + timeout_seconds
+        while time.time() < deadline:
+            # Reap the shell if it has exited, so its zombie doesn't keep the group alive
+            self.application_process.poll()
+            try:
+                os.killpg(self.application_process.pid, 0)
+            except ProcessLookupError:
+                return True
+            time.sleep(0.5)
+        return False
 
     def print_stdout(self):
         # Print the STDOUT file
